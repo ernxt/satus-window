@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Status Window Generator</title>
+  <style>
+    body {
+      background: radial-gradient(circle at center, #000 0%, #111 100%);
+      font-family: "Trebuchet MS", sans-serif;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+      height: 100vh;
+    }
+    h1 {
+      color: #00eaff;
+      text-shadow: 0 0 15px #00eaff, 0 0 30px #0099cc;
+      margin-bottom: 20px;
+    }
+    #statusWindow {
+      margin-top: 25px;
+      padding: 20px;
+      border: 2px solid #00eaff;
+      border-radius: 20px;
+      background: rgba(0, 30, 50, 0.35);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 15px #00eaff, inset 0 0 20px rgba(0, 200, 255, 0.3);
+      width: 420px;
+      animation: fadeIn 0.7s ease;
+    }
+    #statusWindow h2 {
+      text-align: center;
+      color: #00eaff;
+      text-shadow: 0 0 10px #00eaff, 0 0 20px #0099cc;
+      margin-bottom: 10px;
+    }
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+    .section {
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 234, 255, 0.6);
+    }
+    input, button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input {
+      width: 240px;
+      background: #222;
+      color: #eee;
+      border: 1px solid #444;
+    }
+    button {
+      background: #00eaff;
+      color: #111;
+      margin-left: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.25s;
+    }
+    button:hover {
+      background: #0099cc;
+      color: #fff;
+      box-shadow: 0 0 12px #00eaff;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Anime Status Window</h1>
+  <div>
+    <input id="nameInput" placeholder="Enter your name">
+    <button onclick="generate()">Generate</button>
+  </div>
+  <div id="statusWindow" style="display:none;"></div>
+
+  <script>
+    // Track how many times a name has been entered
+    const nameUsage = {};
+
+    function hashCode(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    function pickFromList(hash, list, shift=0, randomize=false) {
+      if (randomize) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      return list[Math.abs((hash >> shift)) % list.length];
+    }
+
+    function generate() {
+      const name = document.getElementById("nameInput").value.trim() || "Nameless Hero";
+
+      // Count how many times this name has been used
+      if (!nameUsage[name]) {
+        nameUsage[name] = 1;
+      } else {
+        nameUsage[name]++;
+      }
+
+      const timesUsed = nameUsage[name];
+      const randomize = timesUsed > 2; // Randomize only after the 2nd use
+
+      const hash = hashCode(name);
+
+      const races = ["Human", "Elf", "Orc", "Demon", "Angel", "Dragonborn", "Beastkin", "Undead"];
+      const classes = ["Warrior", "Mage", "Rogue", "Paladin", "Necromancer", "Berserker", "Archer", "Monk"];
+      const abilities = ["Fireball", "Shadow Step", "Healing Light", "Thunder Strike", "Frost Nova", "Poison Fang", "Dragon Roar"];
+      const skills = ["Sword Mastery", "Alchemy", "Stealth", "Blacksmithing", "Archery", "Runecrafting", "Cooking", "Fishing"];
+      const titles = ["The Brave", "Shadow Walker", "Dragon Slayer", "Master of Flames", "Eternal Wanderer", "Chosen One", "Cursed Hero"];
+
+      const stats = ["STR", "DEX", "INT", "VIT", "LUK", "CHA"];
+      let statBlock = stats.map((s, i) => {
+        let val;
+        if (randomize) {
+          val = Math.floor(Math.random() * 100) + 1;
+        } else {
+          val = Math.abs((hash >> i) % 100) + 1;
+        }
+        return `<div class="stat-line"><span>${s}</span><span>${val}</span></div>`;
+      }).join("");
+
+      const race = pickFromList(hash, races, 0, randomize);
+      const clazz = pickFromList(hash, classes, 2, randomize);
+      const ability = pickFromList(hash, abilities, 4, randomize);
+      const skill1 = pickFromList(hash, skills, 6, randomize);
+      const skill2 = pickFromList(hash, skills, 8, randomize);
+      const title = pickFromList(hash, titles, 10, randomize);
+
+      document.getElementById("statusWindow").style.display = "block";
+      document.getElementById("statusWindow").innerHTML = `
+        <h2>${name}</h2>
+        <div><b>Race:</b> ${race}</div>
+        <div><b>Class:</b> ${clazz}</div>
+        <div><b>Title:</b> ${title}</div>
+        <div class="section"><b>Stats</b>${statBlock}</div>
+        <div class="section"><b>Abilities</b><br> - ${ability}</div>
+        <div class="section"><b>Skills</b><br> - ${skill1}<br> - ${skill2}</div>
+        <div class="section"><i>(${timesUsed <= 2 ? "Deterministic result" : "Randomized after multiple uses"})</i></div>
+      `;
+    }
+  </script>
+</body>
+</html>
